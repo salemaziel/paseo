@@ -2053,6 +2053,10 @@ export const zhCN: TranslationResources = {
       fonts: {
         title: "字体",
         systemDefault: "系统默认",
+        searchPlaceholder: "搜索字体",
+        noMatches: "没有匹配的已安装字体",
+        useCustom: "使用",
+        customHint: "未在此设备上检测到",
         interfaceFont: "界面字体",
         interfaceFontHint: "用于整个应用。留空则使用系统默认",
         interfaceFontAccessibility: "界面字体族",

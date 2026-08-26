@@ -2113,6 +2113,10 @@ export const ru: TranslationResources = {
       fonts: {
         title: "Шрифты",
         systemDefault: "Системный шрифт",
+        searchPlaceholder: "Поиск шрифтов",
+        noMatches: "Нет подходящих установленных шрифтов",
+        useCustom: "Использовать",
+        customHint: "Не обнаружен на этом устройстве",
         interfaceFont: "Шрифт интерфейса",
         interfaceFontHint:
           "Используется во всём приложении. Оставьте поле пустым, чтобы использовать системный шрифт.",

@@ -2094,6 +2094,10 @@ export const ja: TranslationResources = {
       fonts: {
         title: "フォント",
         systemDefault: "システムデフォルト",
+        searchPlaceholder: "フォントを検索",
+        noMatches: "一致するインストール済みフォントがありません",
+        useCustom: "使用",
+        customHint: "このデバイスでは検出されません",
         interfaceFont: "インターフェースフォント",
         interfaceFontHint:
           "アプリ全体で使用されます。システムデフォルトにするには空のままにしてください",

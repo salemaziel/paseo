@@ -2111,6 +2111,10 @@ export const ptBR: TranslationResources = {
       fonts: {
         title: "Fontes",
         systemDefault: "Sistema padrão",
+        searchPlaceholder: "Pesquisar fontes",
+        noMatches: "Nenhuma fonte instalada corresponde",
+        useCustom: "Usar",
+        customHint: "Não detectada neste dispositivo",
         interfaceFont: "Fonte da interface",
         interfaceFontHint: "Usada em todo o app. Deixe vazio para usar o padrão do sistema",
         interfaceFontAccessibility: "Família da fonte da interface",

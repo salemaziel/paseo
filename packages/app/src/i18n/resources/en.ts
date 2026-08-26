@@ -2179,6 +2179,10 @@ export const en = {
       fonts: {
         title: "Fonts",
         systemDefault: "System default",
+        searchPlaceholder: "Search fonts",
+        noMatches: "No installed font matches",
+        useCustom: "Use",
+        customHint: "Not detected on this device",
         interfaceFont: "Interface font",
         interfaceFontHint: "Used across the app. Leave empty for the system default",
         interfaceFontAccessibility: "Interface font family",

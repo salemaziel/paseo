@@ -2088,6 +2088,10 @@ export const ko: TranslationResources = {
       fonts: {
         title: "글꼴",
         systemDefault: "시스템 기본값",
+        searchPlaceholder: "글꼴 검색",
+        noMatches: "일치하는 설치된 글꼴이 없습니다",
+        useCustom: "사용",
+        customHint: "이 기기에서 감지되지 않음",
         interfaceFont: "인터페이스 글꼴",
         interfaceFontHint: "앱 전체에 사용됩니다. 시스템 기본값을 사용하려면 비워 두세요",
         interfaceFontAccessibility: "인터페이스 글꼴 패밀리",

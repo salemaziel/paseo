@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Text, View, type PressableStateCallbackType } from "react-native";
@@ -16,9 +16,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Combobox, ComboboxItem, type ComboboxOption } from "@/components/ui/combobox";
+import { ComboboxTrigger } from "@/components/ui/combobox-trigger";
 import { Switch } from "@/components/ui/switch";
 import { SettingsSection } from "@/screens/settings/settings-section";
 import { useContributedThemes } from "@/appearance/provider";
+import { FONT_PREVIEW_DATASET } from "@/appearance/font-preview";
+import { useSystemFonts } from "@/appearance/use-system-fonts";
 import { EditingTextInput as TextInput } from "@/components/ui/text-input";
 import {
   MAX_CODE_FONT_SIZE,
@@ -344,6 +348,145 @@ function ToolCallDetailRow({ value, onChange }: ToolCallDetailRowProps) {
 // Fonts: family text fields + numeric size fields (commit on blur/submit)
 // ---------------------------------------------------------------------------
 
+/** The picker's entry for "no custom font", which stores the empty sentinel. */
+const SYSTEM_DEFAULT_FONT_ID = "";
+
+interface FontSpecimenProps {
+  family: string;
+}
+
+/**
+ * A few letterforms in the family the row offers, so the choice is visible
+ * before it is applied. Marked so the app-wide interface-font rule leaves it
+ * alone — see `appearance/font-preview.ts`.
+ */
+function FontSpecimen({ family }: FontSpecimenProps) {
+  const specimenStyle = useMemo(() => [styles.fontSpecimen, { fontFamily: family }], [family]);
+  return (
+    <Text style={specimenStyle} dataSet={FONT_PREVIEW_DATASET} numberOfLines={1}>
+      AaBbGg
+    </Text>
+  );
+}
+
+interface FontOptionProps {
+  option: ComboboxOption;
+  selected: boolean;
+  active: boolean;
+  onPress: () => void;
+}
+
+function FontOption({ option, selected, active, onPress }: FontOptionProps) {
+  const trailingSlot = useMemo(
+    () => (option.id === SYSTEM_DEFAULT_FONT_ID ? null : <FontSpecimen family={option.id} />),
+    [option.id],
+  );
+
+  return (
+    <ComboboxItem
+      label={option.label}
+      description={option.description}
+      selected={selected}
+      active={active}
+      onPress={onPress}
+      trailingSlot={trailingSlot}
+    />
+  );
+}
+
+interface FontFamilyPickerProps {
+  families: string[];
+  value: string;
+  systemDefaultLabel: string;
+  accessibilityLabel: string;
+  title: string;
+  onCommit: (value: string) => void;
+}
+
+function FontFamilyPicker({
+  families,
+  value,
+  systemDefaultLabel,
+  accessibilityLabel,
+  title,
+  onCommit,
+}: FontFamilyPickerProps) {
+  const { t } = useTranslation();
+  const anchorRef = useRef<View>(null);
+  const [open, setOpen] = useState(false);
+
+  const options = useMemo<ComboboxOption[]>(
+    () => [
+      { id: SYSTEM_DEFAULT_FONT_ID, label: systemDefaultLabel },
+      ...families.map((family) => ({ id: family, label: family })),
+    ],
+    [families, systemDefaultLabel],
+  );
+
+  // Every option's id is the family name it stores, so a typed value arrives
+  // through the same path as a picked one and needs no separate branch.
+  const handleSelect = useCallback(
+    (id: string) => {
+      onCommit(id);
+      setOpen(false);
+    },
+    [onCommit],
+  );
+
+  const handlePress = useCallback(() => setOpen((current) => !current), []);
+
+  const renderOption = useCallback(
+    ({
+      option,
+      selected,
+      active,
+      onPress,
+    }: {
+      option: ComboboxOption;
+      selected: boolean;
+      active: boolean;
+      onPress: () => void;
+    }) => <FontOption option={option} selected={selected} active={active} onPress={onPress} />,
+    [],
+  );
+
+  const selectedLabel = value.length > 0 ? value : systemDefaultLabel;
+
+  return (
+    <>
+      <ComboboxTrigger
+        ref={anchorRef}
+        collapsable={false}
+        onPress={handlePress}
+        style={styles.fontFamilyTrigger}
+        accessibilityRole="button"
+        accessibilityLabel={`${accessibilityLabel} (${selectedLabel})`}
+        testID="appearance-font-family-trigger"
+      >
+        <Text style={styles.fontFamilyTriggerText} numberOfLines={1}>
+          {selectedLabel}
+        </Text>
+      </ComboboxTrigger>
+      <Combobox
+        options={options}
+        value={value}
+        onSelect={handleSelect}
+        renderOption={renderOption}
+        searchable
+        allowCustomValue
+        customValuePrefix={t("settings.appearance.fonts.useCustom")}
+        customValueDescription={t("settings.appearance.fonts.customHint")}
+        searchPlaceholder={t("settings.appearance.fonts.searchPlaceholder")}
+        emptyText={t("settings.appearance.fonts.noMatches")}
+        title={title}
+        open={open}
+        onOpenChange={setOpen}
+        anchorRef={anchorRef}
+      />
+    </>
+  );
+}
+
 interface FontFamilyRowProps {
   title: string;
   hint: string;
@@ -351,6 +494,7 @@ interface FontFamilyRowProps {
   placeholder: string;
   value: string;
   draft: string;
+  families: string[];
   withBorder: boolean;
   onChangeDraft: (value: string) => void;
   onCommit: (value: string) => void;
@@ -363,6 +507,7 @@ function FontFamilyRow({
   placeholder,
   value,
   draft,
+  families,
   withBorder,
   onChangeDraft,
   onCommit,
@@ -384,19 +529,32 @@ function FontFamilyRow({
         <Text style={settingsStyles.rowTitle}>{title}</Text>
         <Text style={settingsStyles.rowHint}>{hint}</Text>
       </View>
-      <TextInput
-        initialValue={draft}
-        onChangeText={onChangeDraft}
-        onBlur={handleCommit}
-        onSubmitEditing={handleCommit}
-        placeholder={placeholder}
-        placeholderTextColor={styles.placeholderColor.color}
-        autoCapitalize="none"
-        autoCorrect={false}
-        spellCheck={false}
-        style={styles.fontFamilyInput}
-        accessibilityLabel={accessibilityLabel}
-      />
+      {/* No enumerable fonts (native, or a browser that answered neither way)
+          leaves the field as the only way to name one. */}
+      {families.length > 0 ? (
+        <FontFamilyPicker
+          families={families}
+          value={value}
+          systemDefaultLabel={placeholder}
+          accessibilityLabel={accessibilityLabel}
+          title={title}
+          onCommit={onCommit}
+        />
+      ) : (
+        <TextInput
+          initialValue={draft}
+          onChangeText={onChangeDraft}
+          onBlur={handleCommit}
+          onSubmitEditing={handleCommit}
+          placeholder={placeholder}
+          placeholderTextColor={styles.placeholderColor.color}
+          autoCapitalize="none"
+          autoCorrect={false}
+          spellCheck={false}
+          style={styles.fontFamilyInput}
+          accessibilityLabel={accessibilityLabel}
+        />
+      )}
     </View>
   );
 }
@@ -526,6 +684,7 @@ export function AppearanceSection() {
     select: selectPluginTheme,
   } = useContributedThemes();
   const showInterfaceFontFamilyRow = !isNative;
+  const systemFonts = useSystemFonts();
   const uiFontPlaceholder = resolveDefaultStackPlaceholder(t, DEFAULT_UI_FONT_STACK);
   const monoFontPlaceholder = resolveDefaultStackPlaceholder(t, DEFAULT_MONO_FONT_STACK);
 
@@ -719,6 +878,7 @@ export function AppearanceSection() {
               placeholder={uiFontPlaceholder}
               value={settings.uiFontFamily}
               draft={uiFontDraft}
+              families={systemFonts}
               withBorder={false}
               onChangeDraft={setUiFontDraft}
               onCommit={commitUiFontFamily}
@@ -748,6 +908,7 @@ export function AppearanceSection() {
             placeholder={monoFontPlaceholder}
             value={settings.monoFontFamily}
             draft={monoFontDraft}
+            families={systemFonts}
             withBorder
             onChangeDraft={setMonoFontDraft}
             onCommit={commitMonoFontFamily}
@@ -810,6 +971,28 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: ICON_SIZE.md / 2,
     borderWidth: theme.borderWidth[1],
     borderColor: theme.colors.border,
+  },
+  fontFamilyTrigger: {
+    flexGrow: 1,
+    flexShrink: 1,
+    maxWidth: 280,
+    minHeight: 36,
+    paddingVertical: theme.spacing[2],
+    paddingHorizontal: theme.spacing[3],
+    borderRadius: theme.borderRadius.md,
+    borderWidth: theme.borderWidth[1],
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface2,
+  },
+  fontFamilyTriggerText: {
+    flexGrow: 1,
+    flexShrink: 1,
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.base,
+  },
+  fontSpecimen: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.base,
   },
   fontFamilyInput: {
     flexGrow: 1,

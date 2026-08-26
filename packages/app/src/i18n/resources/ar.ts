@@ -2077,6 +2077,10 @@ export const ar: TranslationResources = {
       fonts: {
         title: "الخطوط",
         systemDefault: "الافتراضي للنظام",
+        searchPlaceholder: "البحث في الخطوط",
+        noMatches: "لا يوجد خط مثبت مطابق",
+        useCustom: "استخدام",
+        customHint: "غير مكتشف على هذا الجهاز",
         interfaceFont: "خط الواجهة",
         interfaceFontHint: "تستخدم عبر التطبيق. اتركه فارغًا للإعداد الافتراضي للنظام",
         interfaceFontAccessibility: "عائلة خطوط الواجهة",

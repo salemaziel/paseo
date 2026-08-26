@@ -2131,6 +2131,10 @@ export const fr: TranslationResources = {
       fonts: {
         title: "Polices",
         systemDefault: "Valeur par défaut du système",
+        searchPlaceholder: "Rechercher des polices",
+        noMatches: "Aucune police installée ne correspond",
+        useCustom: "Utiliser",
+        customHint: "Non détectée sur cet appareil",
         interfaceFont: "Police d'interface",
         interfaceFontHint:
           "Utilisé dans toute l'application. Laisser vide pour la valeur par défaut du système",

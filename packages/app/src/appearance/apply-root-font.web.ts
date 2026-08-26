@@ -18,8 +18,10 @@
 import { DEFAULT_UI_FONT_STACK } from "@/styles/theme";
 
 const STYLE_ID = "paseo-ui-font";
+// `[data-pfont]` opts a single element out so it can render in a font it names
+// itself; the font picker's rows use it (see `appearance/font-preview.ts`).
 const RULE =
-  ":is(#root, #overlay-root) *:not([data-pmono]):not([data-pmono] *)" +
+  ":is(#root, #overlay-root) *:not([data-pmono]):not([data-pmono] *):not([data-pfont])" +
   `{font-family:var(--paseo-ui-font),${DEFAULT_UI_FONT_STACK};}`;
 
 export function applyRootUiFont(uiFontStack: string): void {

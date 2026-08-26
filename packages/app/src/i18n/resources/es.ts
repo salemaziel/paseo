@@ -2127,6 +2127,10 @@ export const es: TranslationResources = {
       fonts: {
         title: "Fuentes",
         systemDefault: "Valor predeterminado del sistema",
+        searchPlaceholder: "Buscar fuentes",
+        noMatches: "Ninguna fuente instalada coincide",
+        useCustom: "Usar",
+        customHint: "No detectada en este dispositivo",
         interfaceFont: "Fuente de interfaz",
         interfaceFontHint:
           "Utilizado en toda la aplicación. Déjelo vacío para el valor predeterminado del sistema.",
