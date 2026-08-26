@@ -459,8 +459,11 @@ export function sanitizeFontFamily(value: unknown): string | null {
   if (trimmed.length > MAX_FONT_FAMILY_LENGTH) {
     return null;
   }
-  if (/[;{}<>]/.test(trimmed)) {
-    return null; // would break the web CSS font-family declaration
+  if (/[;{}<>()]/.test(trimmed)) {
+    // Would break the web CSS font-family declaration. Parens are in the set
+    // because `applyRootUiFont` already strips them out of the value it writes:
+    // accepting them here stores a string the renderer can never apply as typed.
+    return null;
   }
   if ([...trimmed].some((char) => char.charCodeAt(0) <= 0x1f)) {
     return null; // control chars would corrupt the font-family string

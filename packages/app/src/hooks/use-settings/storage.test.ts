@@ -797,6 +797,31 @@ describe("appearance settings", () => {
     expect((await loadAppSettingsFromStorage(deps)).uiFontFamily).toBe("");
   });
 
+  it("rejects a font family containing parentheses", async () => {
+    // A half-typed picker entry such as "URW Gothic (UNKN" used to be stored as
+    // typed, then had its parens stripped at render time into a family that
+    // resolves to nothing.
+    const deps = makeDeps({
+      storage: createInMemoryKeyValueStorage({
+        [APP_SETTINGS_KEY]: JSON.stringify({ uiFontFamily: "URW Gothic (UNKN" }),
+      }),
+    });
+
+    expect((await loadAppSettingsFromStorage(deps)).uiFontFamily).toBe("");
+  });
+
+  it("keeps a multi-family stack with quotes and commas", async () => {
+    const deps = makeDeps({
+      storage: createInMemoryKeyValueStorage({
+        [APP_SETTINGS_KEY]: JSON.stringify({ uiFontFamily: "'Segoe UI', Inter, sans-serif" }),
+      }),
+    });
+
+    expect((await loadAppSettingsFromStorage(deps)).uiFontFamily).toBe(
+      "'Segoe UI', Inter, sans-serif",
+    );
+  });
+
   it("rejects an over-length font family", async () => {
     const deps = makeDeps({
       storage: createInMemoryKeyValueStorage({

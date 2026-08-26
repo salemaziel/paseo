@@ -7,9 +7,20 @@
 // beats both RN-web's base font and Unistyles' generated classes (0,1,0) — no reliance
 // on stylesheet order. Code/diff/terminal surfaces carry `data-pmono` (and have their
 // subtree excluded via `:not([data-pmono] *)`) so they keep their monospace font.
+//
+// The rule ends in the platform default stack rather than the variable alone. A
+// family name that doesn't resolve is still *valid* CSS, so the declaration wins
+// the cascade and then renders in the browser's default serif — across every
+// element the selector covers, which is all of them. One typo in the settings
+// field was enough to restyle the whole app. Keeping the default stack after the
+// variable makes an unresolvable custom font fall back to the system font instead
+// of taking the interface with it.
+import { DEFAULT_UI_FONT_STACK } from "@/styles/theme";
+
 const STYLE_ID = "paseo-ui-font";
 const RULE =
-  ":is(#root, #overlay-root) *:not([data-pmono]):not([data-pmono] *){font-family:var(--paseo-ui-font);}";
+  ":is(#root, #overlay-root) *:not([data-pmono]):not([data-pmono] *)" +
+  `{font-family:var(--paseo-ui-font),${DEFAULT_UI_FONT_STACK};}`;
 
 export function applyRootUiFont(uiFontStack: string): void {
   if (typeof document === "undefined") return;
